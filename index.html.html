@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>国語文法クッキング～まんまるくん育成ハードモード～</title>
+<style>
+  :root {
+    --bg: #fff8f0;
+    --panel: #ffffff;
+    --soft: #fffbf7;
+    --border: #f0d9c8;
+    --text: #5c4033;
+    --muted: #7a5c4f;
+    --accent: #d46b82;
+    --accent2: #e89ab0;
+    --mint: #7fc29b;
+    --mint-dark: #4f946c;
+    --warm: #e07a3c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 15px;
+    text-align: center;
+  }
+  h1 { color: var(--accent); margin: 4px 0 14px; font-size: 22px; }
+  .panel {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(212, 107, 130, 0.08);
+  }
+  .hidden { display: none !important; }
+
+  /* スタート画面 */
+  .start-desc { font-size: 14px; color: var(--muted); margin-bottom: 18px; line-height: 1.7; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 14px 0; }
+  @media (max-width: 580px) { .mode-grid { grid-template-columns: 1fr; } }
+  .mode-card {
+    background: var(--soft);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 15px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-card:hover { transform: translateY(-2px); border-color: var(--accent2); background: #fff0f4; }
+  .mode-card.streak:hover { border-color: #f4a261; background: #fff5eb; }
+  .mode-icon { font-size: 36px; margin-bottom: 6px; }
+  .mode-title { font-size: 18px; font-weight: bold; color: var(--accent); margin-bottom: 8px; }
+  .mode-card.streak .mode-title { color: var(--warm); }
+  .mode-text { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .mode-stat {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid #e6cbb8;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #b5651d;
+    font-weight: bold;
+  }
+
+  /* ヘッダー・タブ */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 760px;
+    margin: 0 auto 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .home-btn {
+    background: #fff;
+    color: var(--muted);
+    border: 1px solid #e6cbb8;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .home-btn:hover { background: #fceee6; color: var(--text); }
+  .tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    background: #fff;
+    color: var(--muted);
+    border: 2px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  /* パートナー */
+  .quiz-stage {
+    position: relative;
+    margin: 12px 0 8px;
+    padding-bottom: 66px;
+  }
+  .partner-buddy {
+    position: absolute;
+    right: 3%;
+    bottom: -14px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .partner-bubble {
+    background: #ffffff;
+    border: 2px solid var(--accent2);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(212, 107, 130, 0.14);
+    white-space: nowrap;
+    margin-bottom: -6px;
+    position: relative;
+    z-index: 2;
+  }
+  .partner-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: -8px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e6cbb8;
+    padding: 2px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(92, 64, 51, 0.08);
+  }
+  .partner-name { font-size: 11px; font-weight: bold; color: var(--accent); }
+  .partner-tag { font-size: 10px; color: #9e6b52; font-weight: bold; }
+  @media (max-width: 520px) {
+    .quiz-stage { padding-bottom: 72px; }
+    .partner-buddy { right: 6%; bottom: -16px; }
+    .partner-bubble { font-size: 10px; white-space: normal; max-width: 170px; text-align: center; }
+  }
+
+  /* ぷにぷにアニメ */
+  @keyframes puniIdle {
+    0%, 100% { transform: scale(1, 1) translateY(0); }
+    45% { transform: scale(1.06, 0.94) translateY(2px); }
+    75% { transform: scale(0.96, 1.04) translateY(-2px); }
+  }
+  @keyframes puniBounce {
+    0% { transform: scale(1, 1) translateY(0); }
+    30% { transform: scale(1.16, 0.84) translateY(4px); }
+    60% { transform: scale(0.9, 1.12) translateY(-10px); }
+    100% { transform: scale(1, 1) translateY(0); }
+  }
+  .puni-idle { animation: puniIdle 2.6s ease-in-out infinite; transform-origin: center bottom; }
+  .puni-bounce { animation: puniBounce 0.55s ease-out; transform-origin: center bottom; }
+
+  /* クイズ */
+  .question-box {
+    position: relative;
+    z-index: 1;
+    background: var(--soft);
+    padding: 22px 20px 34px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    font-size: 22px;
+    margin: 0;
+    color: #4a332a;
+  }
+  .target { color: #d6456b; font-weight: bold; border-bottom: 3px solid #d6456b; padding: 0 3px; }
+  .step-title { font-size: 15px; color: var(--mint-dark); margin-bottom: 10px; font-weight: bold; }
+  .badge {
+    display: inline-block;
+    background: #fff0f4;
+    border: 1px solid var(--accent2);
+    color: #c45473;
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    margin: 0 3px 10px;
+    font-weight: bold;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 520px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  .btn {
+    background: #fff5eb;
+    color: var(--text);
+    border: 1px solid #e6cbb8;
+    padding: 12px 6px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.1s;
+  }
+  .btn:hover { background: #fce2e9; border-color: var(--accent2); }
+  .fb { margin-top: 14px; padding: 15px; border-radius: 12px; font-size: 14px; line-height: 1.65; }
+  .ok { background: #eef9f2; border: 1px solid var(--mint); color: #2e6f4a; }
+  .ng { background: #fff0f2; border: 1px solid #e88ca0; color: #b5304d; }
+  .next-btn {
+    margin-top: 10px;
+    background: var(--mint);
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .next-btn:hover { background: #6ab087; }
+
+  /* 育成画面 */
+  .stage-box {
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fff4f7 65%, #fce8d9 100%);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 12px 0 16px;
+  }
+  .belly-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .belly-slot {
+    width: 96px;
+    height: 76px;
+    background: rgba(255,255,255,0.85);
+    border: 2px dashed #dfb9a3;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--muted);
+  }
+  .belly-slot.filled { border-style: solid; border-color: var(--accent2); color: var(--text); }
+  .action-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .sec-label { font-size: 13px; color: var(--accent); font-weight: bold; margin: 16px 0 6px; text-align: left; }
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
+  .card {
+    background: var(--soft);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 6px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .card:hover { border-color: var(--accent2); background: #fff0f4; }
+  .card.off { opacity: 0.48; cursor: default; border-style: dashed; background: #f7f3ef; }
+  .card.fav { border-color: #f4a261; background: #fff7eb; box-shadow: 0 0 0 2px rgba(244,162,97,0.25); }
+  .food-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #f5e6dc; color: #7a5c4f; margin-top: 3px; }
+  .pill-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .fav-btn { background: #ffe4c4; color: #8c4a12; }
+  .fav-btn.active { background: #f4a261; color: #fff; }
+</style>
+</head>
+<body>
+
+<h1>🫧 国語文法クッキング～まんまるくん育成ハードモード～</h1>
+
+<!-- スタート画面 -->
+<div id="v-start" class="panel">
+  <div class="start-desc">
+    動詞・形容詞・形容動詞に加え、<b>「用言ではない」</b>引っ掛け問題に挑戦！<br>
+    3問正解で手に入る<b>10種の餌</b>を、透明でもちっとした<b>まんまるくん</b>に3つ食べさせて育成しよう。
+  </div>
+  <div class="mode-grid">
+    <div class="mode-card" onclick="startMode('cook')">
+      <div class="mode-icon">🫧</div>
+      <div class="mode-title">育成モード</div>
+      <div class="mode-text">
+        3問正解するごとに餌をゲット！<br>
+        3つ食べさせて変身図鑑を埋め、お気に入りの相棒を選ぼう。
+      </div>
+      <div class="mode-stat">変身図鑑: <span id="st-disc">0</span> / <span id="st-total">22</span></div>
+    </div>
+    <div class="mode-card streak" onclick="startMode('streak')">
+      <div class="mode-icon">🔥</div>
+      <div class="mode-title">連続出題モード</div>
+      <div class="mode-text">
+        問題に集中できるモード。<br>
+        お気に入りのまんまるくんと一緒に限界突破を目指そう！
+      </div>
+      <div class="mode-stat">最大連続正解: <span id="st-best">0</span> 問</div>
+    </div>
+  </div>
+</div>
+
+<!-- ナビゲーション -->
+<div id="nav-bar" class="top-bar hidden">
+  <button class="home-btn" onclick="goStart()">🏠 スタート画面へ</button>
+  <div id="cook-tabs" class="tabs">
+    <button id="t-quiz" class="tab-btn active" onclick="tab('quiz')">📝 文法クイズ</button>
+    <button id="t-grow" class="tab-btn" onclick="tab('grow')">🫧 育成＆餌 (<span id="belly-rate">0/3</span>)</button>
+    <button id="t-dex" class="tab-btn" onclick="tab('dex')">📖 変身図鑑 (<span id="rate">0/22</span>)</button>
+  </div>
+  <div id="streak-badge" class="hidden" style="font-size:13px; font-weight:bold; color:var(--warm);">
+    🔥 連続出題チャレンジ中
+  </div>
+</div>
+
+<!-- クイズ画面 -->
+<div id="v-quiz" class="panel hidden">
+  <div id="status-cook" style="font-size:13px; color:#b5651d; font-weight:bold;">
+    餌ゲットまであと <b id="left">3</b> 問！（通算正解: <span id="wins">0</span>問）
+  </div>
+  <div id="status-streak" style="font-size:14px; color:var(--warm); font-weight:bold;" class="hidden">
+    現在の連続正解: <span id="cur-streak" style="font-size:18px; color:#d6456b;">0</span> 問 ／
+    <span style="color:#b5651d;">最大記録: <span id="best-streak">0</span> 問</span>
+  </div>
+
+  <div class="quiz-stage">
+    <div id="q-box" class="question-box">読み込み中...</div>
+    <div id="partner-buddy" class="partner-buddy" aria-live="polite">
+      <div id="partner-bubble" class="partner-bubble">とくに何も考えてない。</div>
+      <div id="partner-avatar" class="puni-idle"></div>
+      <div class="partner-meta">
+        <span id="partner-name" class="partner-name">透明まんまる</span>
+        <span id="partner-tag" class="partner-tag">透明</span>
+      </div>
+    </div>
+  </div>
+  <div id="badges"></div>
+
+  <div id="s0">
+    <div class="step-title">【第1段階】この言葉の品詞はどれ？</div>
+    <div id="c0" class="grid-4"></div>
+  </div>
+  <div id="s1" class="hidden">
+    <div class="step-title">【第2段階】動詞の「活用の行」はどれ？</div>
+    <div id="c1" class="grid-4"></div>
+  </div>
+  <div id="s2" class="hidden">
+    <div class="step-title">【第3段階】動詞の「活用の種類」はどれ？</div>
+    <div id="c2" class="grid-3"></div>
+  </div>
+  <div id="s3" class="hidden">
+    <div class="step-title" id="s3-t">【最終段階】活用形はどれ？</div>
+    <div id="c3" class="grid-3"></div>
+  </div>
+  <div id="fb" class="hidden"></div>
+</div>
+
+<!-- 育成＆餌画面 -->
+<div id="v-grow" class="panel hidden">
+  <h3>🫧 まんまるくんの育成ルーム（餌を3つ食べさせよう）</h3>
+  <div class="stage-box">
+    <div id="grow-avatar" class="puni-idle"></div>
+    <div id="grow-status" style="font-size:14px; font-weight:bold; margin-top:6px;">お腹の餌：0 / 3</div>
+    <div id="grow-hint" style="font-size:12px; color:var(--muted); margin-top:3px;">下の餌をタップして食べさせてください。</div>
+    <div class="belly-row" id="belly-slots"></div>
+    <div class="action-row">
+      <button id="feed-btn" class="next-btn" style="background:var(--accent2);" onclick="transformBelly()" disabled>3つ食べて変身する！</button>
+      <button class="home-btn" onclick="clearBelly()">お腹をリセット</button>
+    </div>
+  </div>
+  <div class="sec-label">🧺 所持している餌（10種）</div>
+  <div id="food-grid" class="item-grid"></div>
+</div>
+
+<!-- 変身図鑑画面 -->
+<div id="v-dex" class="panel hidden">
+  <h3>📖 まんまるくん変身図鑑（お気に入りをパートナーに設定）</h3>
+  <p style="font-size:12px; color:var(--muted); margin:6px 0 14px;">
+    登録済みの姿は「相棒にする」でクイズ画面のパートナーに設定できます。未登録のままでも透明まんまるが応援します。
+  </p>
+  <div id="dex-grid" class="item-grid"></div>
+  <br>
+  <button onclick="resetData()" style="background:#e6cbb8; color:var(--text); border:none; padding:7px 14px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer;">セーブデータ初期化</button>
+</div>
+
+<script>
+const Q = [
+  // 五段活用
+  ["難しい本は","読ま","ない。","マ行","五段活用","未然形","「読む」の未然形（〜ない）。可能動詞「読める」との区別に注意。"],
+  ["友達と","話そ","う。","サ行","五段活用","未然形","「話す」の未然形（〜う）。"],
+  ["手紙を","書か","せる。","カ行","五段活用","未然形","「書く」の未然形（〜せる）。"],
+  ["ここでは","立た","ない。","タ行","五段活用","未然形","「立つ」の未然形（〜ない）。"],
+  ["荷物を","運ば","れる。","ハ行","五段活用","未然形","「運ぶ（バ行五段）」の未然形（〜れる）。"],
+  ["丁寧に字を","書い","た。","カ行","五段活用","連用形","「書く」の連用形（イ音便＋た）。"],
+  ["好きな音楽を","聞い","ている。","カ行","五段活用","連用形","「聞く」の連用形（イ音便＋て）。"],
+  ["駅まで","歩い","て行く。","カ行","五段活用","連用形","「歩く」の連用形（イ音便＋て）。"],
+  ["海で","泳い","だ。","カ行","五段活用","連用形","「泳ぐ（ガ行五段）」の連用形（イ音便＋だ）。"],
+  ["コートを","脱い","だ。","カ行","五段活用","連用形","「脱ぐ（ガ行五段）」の連用形（イ音便＋だ）。"],
+  ["本を","読ん","だ。","マ行","五段活用","連用形","「読む」の連用形（撥音便＋だ）。"],
+  ["水を","飲ん","で休む。","マ行","五段活用","連用形","「飲む」の連用形（撥音便＋で）。"],
+  ["公園で","遊ん","だ。","ハ行","五段活用","連用形","「遊ぶ（バ行五段）」の連用形（撥音便＋だ）。"],
+  ["荷物を","運ん","でくれた。","ハ行","五段活用","連用形","「運ぶ（バ行五段）」の連用形（撥音便＋で）。"],
+  ["道端で","死ん","だ虫。","ナ行","五段活用","連用形","「死ぬ」の連用形（撥音便＋だ）。"],
+  ["列に","立っ","た。","タ行","五段活用","連用形","「立つ」の連用形（促音便＋た）。"],
+  ["かばんを","持っ","ていく。","タ行","五段活用","連用形","「持つ」の連用形（促音便＋て）。"],
+  ["速く","走っ","た。","ラ行","五段活用","連用形","「走る」の連用形（促音便＋た）。"],
+  ["パンを","買っ","て帰る。","ワ行","五段活用","連用形","「買う」の連用形（促音便＋て）。"],
+  ["学校へ","行っ","た。","カ行","五段活用","連用形","「行く」の連用形（例外的に促音便＋た）。"],
+  ["いよいよ授業が","始まる","。","ラ行","五段活用","終止形","自動詞「始まる」の終止形。他動詞「始める」は下一段。"],
+  ["風でドアが","開く","。","カ行","五段活用","終止形","自動詞「開く」の終止形。他動詞「開ける」は下一段。"],
+  ["自動で窓が","閉まる","。","ラ行","五段活用","終止形","自動詞「閉まる」の終止形。他動詞「閉める」は下一段。"],
+  ["弟を","起こす","。","サ行","五段活用","終止形","他動詞「起こす」の終止形。自動詞「起きる」は上一段。"],
+  ["木の枝を","折る","。","ラ行","五段活用","終止形","他動詞「折る」の終止形。自動詞「折れる」は下一段。"],
+  ["大声で","歌う","。","ワ行","五段活用","終止形","「歌う」の終止形。可能動詞「歌える」は下一段。"],
+  ["試合に","勝つ","。","タ行","五段活用","終止形","「勝つ」の終止形。文の言い切り。"],
+  ["電気を","消す","。","サ行","五段活用","終止形","他動詞「消す」の終止形。自動詞「消える」は下一段。"],
+  ["鍵が","見つかる","場所。","ラ行","五段活用","連体形","自動詞「見つかる」の連体形。体言に続く。"],
+  ["予定が","決まる","日。","ラ行","五段活用","連体形","自動詞「決まる」の連体形。体言に続く。"],
+  ["季節が","変わる","ころ。","ラ行","五段活用","連体形","自動詞「変わる」の連体形。体言に続く。"],
+  ["物を","落とす","人。","サ行","五段活用","連体形","他動詞「落とす」の連体形。体言に続く。"],
+  ["ガラスを","割る","音。","ラ行","五段活用","連体形","他動詞「割る」の連体形。体言に続く。"],
+  ["日曜に","休む","店。","マ行","五段活用","連体形","「休む」の連体形。体言に続く。"],
+  ["水を","流せ","ばきれいになる。","サ行","五段活用","仮定形","他動詞「流す」の仮定形（〜ば）。"],
+  ["箱を","壊せ","ば怒られる。","サ行","五段活用","仮定形","他動詞「壊す」の仮定形（〜ば）。"],
+  ["本を","出せ","ば返却できる。","サ行","五段活用","仮定形","他動詞「出す」の仮定形（〜ば）。"],
+  ["部屋に","入れ","ば涼しい。","ラ行","五段活用","仮定形","自動詞「入る」の仮定形（〜ば）。"],
+  ["列に","並べ","ば買える。","ハ行","五段活用","仮定形","自動詞「並ぶ（バ行五段）」の仮定形。"],
+  ["花が","育て","ば嬉しい。","タ行","五段活用","仮定形","自動詞「育つ」の仮定形（〜ば）。"],
+  ["声よ","届け","。","カ行","五段活用","命令形","自動詞「届く」の命令形。"],
+  ["昼ご飯を","作れ","。","ラ行","五段活用","命令形","「作る」の命令形。"],
+  ["もっと速く","走れ","。","ラ行","五段活用","命令形","「走る」の命令形。"],
+  ["しっかり","持て","。","タ行","五段活用","命令形","「持つ」の命令形。"],
+  ["今すぐ","書け","。","カ行","五段活用","命令形","「書く」の命令形。"],
+  // 上一段活用
+  ["本を","借り","よう。","ラ行","上一段活用","未然形","「借りる」の未然形（〜よう）。"],
+  ["木から","落ち","ない。","タ行","上一段活用","未然形","自動詞「落ちる」の未然形（〜ない）。"],
+  ["テレビを","見","させる。","マ行","上一段活用","未然形","「見る」の未然形（〜させる）。"],
+  ["木の実が","落ち","た。","タ行","上一段活用","連用形","自動詞「落ちる」の連用形（〜た）。"],
+  ["階段を","降り","ます。","ラ行","上一段活用","連用形","「降りる」の連用形（〜ます）。"],
+  ["新しい服を","着","て出かける。","カ行","上一段活用","連用形","「着る」の連用形（〜て）。"],
+  ["毎朝六時に","起きる","。","カ行","上一段活用","終止形","自動詞「起きる」の終止形。他動詞「起こす」はサ行五段。"],
+  ["鏡で顔を","見る","。","マ行","上一段活用","終止形","「見る」の終止形。"],
+  ["りんごが","落ちる","。","タ行","上一段活用","終止形","自動詞「落ちる」の終止形。"],
+  ["友達を","信じる","気持ち。","サ行","上一段活用","連体形","「信じる（ザ行上一段）」の連体形。"],
+  ["服を","着る","楽しみ。","カ行","上一段活用","連体形","「着る」の連体形。"],
+  ["バスを","降りる","人。","ラ行","上一段活用","連体形","「降りる」の連体形。"],
+  ["ここを","見れ","ば分かる。","マ行","上一段活用","仮定形","「見る」の仮定形（〜ば）。"],
+  ["本を","借りれ","ば読める。","ラ行","上一段活用","仮定形","「借りる」の仮定形（〜ば）。"],
+  ["相手を","信じれ","ば道は開ける。","サ行","上一段活用","仮定形","「信じる（ザ行上一段）」の仮定形。"],
+  ["黒板を","見よ","。","マ行","上一段活用","命令形","「見る」の命令形（〜よ）。"],
+  ["話を","信じろ","。","サ行","上一段活用","命令形","「信じる（ザ行上一段）」の命令形。"],
+  ["早く","起きろ","。","カ行","上一段活用","命令形","自動詞「起きる」の命令形（〜ろ）。"],
+  // 下一段活用
+  ["難しい本は","読め","ない。","マ行","下一段活用","未然形","可能動詞「読める」の未然形（〜ない）。「読む」は五段。"],
+  ["今日は","行け","ない。","カ行","下一段活用","未然形","可能動詞「行ける」の未然形（〜ない）。"],
+  ["音が","聞け","ない。","カ行","下一段活用","未然形","可能動詞「聞ける」の未然形（〜ない）。"],
+  ["会議を","始め","よう。","マ行","下一段活用","未然形","他動詞「始める」の未然形（〜よう）。"],
+  ["車を","止め","られない。","マ行","下一段活用","未然形","他動詞「止める」の未然形（〜られる）。"],
+  ["丁寧に字が","書け","た。","カ行","下一段活用","連用形","可能動詞「書ける」の連用形（〜た）。「書く」は五段。"],
+  ["長い距離も","歩け","た。","カ行","下一段活用","連用形","可能動詞「歩ける」の連用形（〜た）。"],
+  ["海で","泳げ","ます。","カ行","下一段活用","連用形","可能動詞「泳げる（ガ行下一段）」の連用形。"],
+  ["服が","脱げ","て涼しい。","カ行","下一段活用","連用形","可能動詞「脱げる（ガ行下一段）」の連用形。"],
+  ["切手を","集め","て貼る。","マ行","下一段活用","連用形","他動詞「集める」の連用形（〜て）。"],
+  ["鍵を","見つけ","た。","カ行","下一段活用","連用形","他動詞「見つける」の連用形（〜た）。"],
+  ["目標を","決め","ます。","マ行","下一段活用","連用形","他動詞「決める」の連用形（〜ます）。"],
+  ["計画を","変え","た。","ア行","下一段活用","連用形","他動詞「変える」の連用形（〜た）。"],
+  ["いよいよ授業を","始める","。","マ行","下一段活用","終止形","他動詞「始める」の終止形。自動詞「始まる」は五段。"],
+  ["風でドアを","開ける","。","カ行","下一段活用","終止形","他動詞「開ける」の終止形。自動詞「開く」は五段。"],
+  ["静かに窓を","閉める","。","マ行","下一段活用","終止形","他動詞「閉める」の終止形。自動詞「閉まる」は五段。"],
+  ["木の枝が","折れる","。","ラ行","下一段活用","終止形","自動詞「折れる」の終止形。他動詞「折る」は五段。"],
+  ["上手に","歌える","。","ワ行","下一段活用","終止形","可能動詞「歌える」の終止形。「歌う」は五段。"],
+  ["明かりが","消える","。","ア行","下一段活用","終止形","自動詞「消える」の終止形。他動詞「消す」は五段。"],
+  ["英語が","話せる","。","サ行","下一段活用","終止形","可能動詞「話せる」の終止形。"],
+  ["文字が","消せる","。","サ行","下一段活用","終止形","可能動詞「消せる」の終止形。"],
+  ["皿が","割れる","。","ラ行","下一段活用","終止形","自動詞「割れる」の終止形。"],
+  ["川が","流れる","。","ラ行","下一段活用","終止形","自動詞「流れる」の終止形。"],
+  ["荷物が","持てる","。","タ行","下一段活用","終止形","可能動詞「持てる」の終止形。"],
+  ["水を","飲める","。","マ行","下一段活用","終止形","可能動詞「飲める」の終止形。"],
+  ["機械が","壊れる","音。","ラ行","下一段活用","連体形","自動詞「壊れる」の連体形。体言に続く。"],
+  ["外へ","出る","時間。","タ行","下一段活用","連体形","自動詞「出る（ダ行下一段）」の連体形。"],
+  ["箱に","入れる","物。","ラ行","下一段活用","連体形","他動詞「入れる」の連体形。体言に続く。"],
+  ["椅子を","並べる","作業。","ハ行","下一段活用","連体形","他動詞「並べる（バ行下一段）」の連体形。"],
+  ["花を","育てる","楽しみ。","タ行","下一段活用","連体形","他動詞「育てる」の連体形。体言に続く。"],
+  ["必ず","勝てる","試合。","タ行","下一段活用","連体形","可能動詞「勝てる」の連体形。体言に続く。"],
+  ["楽しく","遊べる","公園。","ハ行","下一段活用","連体形","可能動詞「遊べる（バ行下一段）」の連体形。"],
+  ["もっと速く","走れれ","ば優勝だ。","ラ行","下一段活用","仮定形","可能動詞「走れる」の仮定形（〜ば）。"],
+  ["荷物を","運べれ","ば助かる。","ハ行","下一段活用","仮定形","可能動詞「運べる（バ行下一段）」の仮定形。"],
+  ["家で","休めれ","ば回復する。","マ行","下一段活用","仮定形","可能動詞「休める」の仮定形（〜ば）。"],
+  ["料理が","作れれ","ば便利だ。","ラ行","下一段活用","仮定形","可能動詞「作れる」の仮定形（〜ば）。"],
+  ["安く","買えれ","ば嬉しい。","ワ行","下一段活用","仮定形","可能動詞「買える」の仮定形（〜ば）。"],
+  ["荷物を","届けろ","。","カ行","下一段活用","命令形","他動詞「届ける」の命令形（〜ろ）。"],
+  ["窓を","閉めろ","。","マ行","下一段活用","命令形","他動詞「閉める」の命令形（〜ろ）。"],
+  ["外へ","出よ","。","タ行","下一段活用","命令形","自動詞「出る（ダ行下一段）」の命令形（〜よ）。"],
+  ["列を","並べよ","。","ハ行","下一段活用","命令形","他動詞「並べる（バ行下一段）」の命令形。"],
+  // カ変・サ変
+  ["明日も","来","ない。","カ行","カ行変格活用","未然形","「来る」の未然形（こ・ない）。"],
+  ["友達が","来","た。","カ行","カ行変格活用","連用形","「来る」の連用形（き・た）。"],
+  ["台風が","来る","。","カ行","カ行変格活用","終止形","「来る」の終止形（くる）。文の言い切り。"],
+  ["バスが","来る","時間。","カ行","カ行変格活用","連体形","「来る」の連体形（くる）。体言に続く。"],
+  ["彼が","来れ","ば始まる。","カ行","カ行変格活用","仮定形","「来る」の仮定形（くれ・ば）。"],
+  ["こちらへ","来い","。","カ行","カ行変格活用","命令形","「来る」の命令形（こい）。"],
+  ["無理を","し","ない。","サ行","サ行変格活用","未然形","「する」の未然形（し・ない）。"],
+  ["生徒に","発表さ","せる。","サ行","サ行変格活用","未然形","「発表する」の未然形（さ・せる）。"],
+  ["決して","油断せ","ず。","サ行","サ行変格活用","未然形","「油断する」の未然形（せ・ず）。"],
+  ["毎日","勉強し","ます。","サ行","サ行変格活用","連用形","「勉強する」の連用形（し・ます）。"],
+  ["練習を","する","。","サ行","サ行変格活用","終止形","「する」の終止形（する）。文の言い切り。"],
+  ["運動を","する","こと。","サ行","サ行変格活用","連体形","「する」の連体形（する）。体言に続く。"],
+  ["準備を","すれ","ば安心だ。","サ行","サ行変格活用","仮定形","「する」の仮定形（すれ・ば）。"],
+  ["静かに","しろ","。","サ行","サ行変格活用","命令形","「する」の命令形（しろ）。"],
+  ["もっと","集中せよ","。","サ行","サ行変格活用","命令形","「集中する」の命令形（せよ）。"],
+  // 形容詞
+  ["明日は","寒かろ","う。","形容詞","","未然形","形容詞「寒い」の未然形（〜う）。"],
+  ["きっと","強かろ","う。","形容詞","","未然形","形容詞「強い」の未然形（〜う）。"],
+  ["景色は","美しかろ","う。","形容詞","","未然形","形容詞「美しい」の未然形（〜う）。"],
+  ["風が","激しく","なった。","形容詞","","連用形","形容詞「激しい」の連用形（く・なる）。"],
+  ["昨日は","楽しかっ","た。","形容詞","","連用形","形容詞「楽しい」の連用形（かっ・た）。"],
+  ["足が","速く","て驚く。","形容詞","","連用形","形容詞「速い」の連用形（く・て）。"],
+  ["この本は","面白い","。","形容詞","","終止形","形容詞「面白い」の終止形。文の言い切り。"],
+  ["ケーキは","甘い","。","形容詞","","終止形","形容詞「甘い」の終止形。文の言い切り。"],
+  ["星が","まぶしい","。","形容詞","","終止形","形容詞「まぶしい」の終止形。文の言い切り。"],
+  ["とても","高い","山。","形容詞","","連体形","形容詞「高い」の連体形。体言に続く。"],
+  ["水が","冷たい","季節。","形容詞","","連体形","形容詞「冷たい」の連体形。体言に続く。"],
+  ["心が","優しい","人。","形容詞","","連体形","形容詞「優しい」の連体形。体言に続く。"],
+  ["外が","寒けれ","ば着る。","形容詞","","仮定形","形容詞「寒い」の仮定形（〜ば）。"],
+  ["部屋が","暗けれ","ばつける。","形容詞","","仮定形","形容詞「暗い」の仮定形（〜ば）。"],
+  ["値段が","安けれ","ば買う。","形容詞","","仮定形","形容詞「安い」の仮定形（〜ば）。"],
+  // 形容動詞
+  ["夜景はきっと","きれいでしょ","う。","形容動詞","","未然形","形容動詞「きれいです（きれいだ）」の未然形（〜う）。"],
+  ["会場は","賑やかでしょ","う。","形容動詞","","未然形","形容動詞「賑やかです（賑やかだ）」の未然形（〜う）。"],
+  ["この話は","重要だろ","う。","形容動詞","","未然形","形容動詞「重要だ」の未然形（〜う）。"],
+  ["昨日はとても","元気でし","た。","形容動詞","","連用形","形容動詞「元気です（元気だ）」の連用形（〜た）。"],
+  ["図書館は","静かでし","た。","形容動詞","","連用形","形容動詞「静かです（静かだ）」の連用形（〜た）。"],
+  ["いつも","元気だっ","た祖父。","形容動詞","","連用形","形容動詞「元気だ」の連用形（だっ・た）。"],
+  ["説明が","丁寧で","分かりやすい。","形容動詞","","連用形","形容動詞「丁寧です（丁寧だ）」の連用形（で）。"],
+  ["部屋を","きれいに","する。","形容動詞","","連用形","形容動詞「きれいです（きれいだ）」の連用形（に・する）。"],
+  ["成績が","立派です","。","形容動詞","","終止形","形容動詞「立派です（立派だ）」の終止形（丁寧体）。"],
+  ["この街は","安全です","。","形容動詞","","終止形","形容動詞「安全です（安全だ）」の終止形（丁寧体）。"],
+  ["景色が","豊かだ","。","形容動詞","","終止形","形容動詞「豊かだ」の終止形。文の言い切り。"],
+  ["とても","静かな","場所。","形容動詞","","連体形","形容動詞「静かだ」の連体形。体言に続く。"],
+  ["とても","親切な","店員さん。","形容動詞","","連体形","形容動詞「親切だ」の連体形。体言に続く。"],
+  ["とても","穏やかな","海。","形容動詞","","連体形","形容動詞「穏やかだ」の連体形。体言に続く。"],
+  ["この街が","安全なら","住みたい。","形容動詞","","仮定形","形容動詞「安全だ」の仮定形（〜なら）。"],
+  ["操作が","簡単なら","買う。","形容動詞","","仮定形","形容動詞「簡単だ」の仮定形（〜なら）。"],
+  ["天気","良好なら","ば出航する。","形容動詞","","仮定形","形容動詞「良好だ」の仮定形（〜なら）。"],
+  // 用言ではない
+  ["川の","流れ","が速い。","用言ではない","","","「流れる」の連用形から生まれた名詞（転成名詞）。「が」に続くので動詞ではなく名詞。"],
+  ["夏休みは","楽しみ","がいっぱいだ。","用言ではない","","","「楽しむ」の連用形から生まれた名詞（転成名詞）。主語になっている名詞。"],
+  ["夕空の","輝き","が美しい。","用言ではない","","","「輝く」の連用形から生まれた名詞（転成名詞）。名詞なので活用しない。"],
+  ["テストの","答え","を確認する。","用言ではない","","","「答える」の連用形から生まれた名詞（転成名詞）。「を」に続くので名詞。"],
+  ["母の","願い","がかなった。","用言ではない","","","「願う」の連用形から生まれた名詞（転成名詞）。主語になっている名詞。"],
+  ["冬の","寒さ","は厳しい。","用言ではない","","","形容詞「寒い」の語幹＋接尾語「さ」でできた名詞。用言（形容詞）ではない。"],
+  ["山の上から見る","眺め","が最高だ。","用言ではない","","","「眺める」の連用形から生まれた名詞（転成名詞）。"],
+  ["これは僕の","時計だ","。","用言ではない","","","名詞「時計」＋助動詞「だ」。「時計な〜」と言えないので形容動詞ではない。"],
+  ["明日はきっと","晴れだ","。","用言ではない","","","名詞「晴れ」＋助動詞「だ」。「晴れな〜」とは言わないため形容動詞ではない。"],
+  ["彼は僕の","友達だ","。","用言ではない","","","名詞「友達」＋助動詞「だ」。「友達な〜」とは言わない。"],
+  ["ここは","学校です","。","用言ではない","","","名詞「学校」＋助動詞「です」。形容動詞「静かです」との区別に注意。"],
+  ["昨日は","雨でし","た。","用言ではない","","","名詞「雨」＋助動詞「です」の連用形。「雨な〜」とは言わない。"],
+  ["次の","休みなら","空いている。","用言ではない","","","名詞「休み」＋助動詞「だ」の仮定形。「休みな〜」とは言わない。"],
+  ["壁に","飾り","をつける。","用言ではない","","","「飾る」の連用形から生まれた名詞（転成名詞）。「に」がついても形容動詞ではない。"],
+  ["森に","大きな","木がある。","用言ではない","","","連体詞。体言（木）に続く形しかなく活用しないため、形容詞ではない。"],
+  ["池に","小さな","魚が泳ぐ。","用言ではない","","","連体詞。「小さい」は形容詞だが、「小さな」は活用しない連体詞。"],
+  ["彼は","おかしな","ことを言う。","用言ではない","","","連体詞。「おかしい」は形容詞だが、「おかしな」は連体詞。"],
+  ["それは","いろんな","意味がある。","用言ではない","","","連体詞。「いろんだ」とは言えないため形容動詞ではない。"],
+  ["駅で","ある","人に会った。","用言ではない","","","連体詞。「ある（存在する）」の動詞ではなく、「とある」という意味の連体詞。"]
+];
+
+const ROW_DISPLAY = {
+  "ア行":"ア行","カ行":"カ行（ガ行）","サ行":"サ行（ザ行）","タ行":"タ行（ダ行）",
+  "ナ行":"ナ行","ハ行":"ハ行（バ行）","マ行":"マ行","ヤ行":"ヤ行","ラ行":"ラ行","ワ行":"ワ行",
+  "形容詞":"形容詞","形容動詞":"形容動詞","用言ではない":"用言ではない"
+};
+const POS = ["動詞", "形容詞", "形容動詞", "用言ではない"];
+const VERB_ROWS = Object.keys(ROW_DISPLAY).filter(r => !["形容詞","形容動詞","用言ではない"].includes(r));
+const TYPES = ["五段活用","上一段活用","下一段活用","カ行変格活用","サ行変格活用"];
+const FORMS = ["未然形","連用形","終止形","連体形","仮定形","命令形"];
+
+// 10種の餌
+const FOODS = {
+  flour:    { n:'小麦粉',     tag:'洋・焼', icon:'🌾' },
+  sugar:    { n:'砂糖',       tag:'洋・甘', icon:'🧊' },
+  butter:   { n:'バター',     tag:'洋・焼', icon:'🧈' },
+  egg:      { n:'卵',         tag:'洋・焼', icon:'🥚' },
+  cream:    { n:'生クリーム', tag:'洋・甘', icon:'🍦' },
+  choco:    { n:'チョコ',     tag:'カカオ', icon:'🍫' },
+  berry:    { n:'いちご',     tag:'甘・果', icon:'🍓' },
+  dango:    { n:'だんご粉',   tag:'和・餅', icon:'⚪' },
+  anko:     { n:'あんこ',     tag:'和・餅', icon:'🫘' },
+  chestnut: { n:'栗',         tag:'和・秋', icon:'🌰' }
+};
+
+// 変身図鑑（透明1 + 完全一致9 + 同2・他1 10 + 特殊2 = 全22種）
+const FORMS_DEX = {
+  clear:          { n:'透明まんまる',           kind:'初期・相棒', body:'rgba(255,255,255,0.45)', stroke:'#b8d8e8', cheek:'#f7b2c4' },
+  ice:            { n:'アイスまんまる',           kind:'変身',   body:'#fffbe8', stroke:'#d4b483', cheek:'#f7b2c4' },
+  shortcake:      { n:'ショートケーキまんまる', kind:'変身',   body:'#fff6f8', stroke:'#e598a8', cheek:'#ff9ebb' },
+  chococake:      { n:'チョコケーキまんまる',   kind:'変身',   body:'#7b4f3a', stroke:'#4e2e20', cheek:'#f4a261' },
+  montblanc:      { n:'モンブランまんまる',     kind:'変身',   body:'#d8a46f', stroke:'#9b6a3b', cheek:'#e07a3c' },
+  cookie:         { n:'クッキーまんまる',       kind:'変身',   body:'#e6b87d', stroke:'#b58246', cheek:'#d97757' },
+  namachoco:      { n:'生チョコまんまる',       kind:'変身',   body:'#5c3829', stroke:'#381f15', cheek:'#e89ab0' },
+  ichigodaifuku:  { n:'いちご大福まんまる',    kind:'変身',   body:'#fffafa', stroke:'#d6b4c0', cheek:'#ff8fab' },
+  otsukimi:       { n:'お月見だんごまんまる',   kind:'変身',   body:'#f7f3eb', stroke:'#c7b299', cheek:'#f4a261' },
+  kinton:         { n:'きんとんまんまる',       kind:'変身',   body:'#9e5a47', stroke:'#6e3829', cheek:'#f4c46b' },
+  fuwafuwa:       { n:'ふわふわまんまる',       kind:'変身',   body:'#fff9ed', stroke:'#d8c2a5', cheek:'#f7b2c4' },
+  zarame:         { n:'ざらめまんまる',         kind:'変身',   body:'#f7f4ee', stroke:'#c9b8a3', cheek:'#f4a261' },
+  tokashibutter:  { n:'溶かしバターまんまる',   kind:'変身',   body:'#f6dc7a', stroke:'#b89438', cheek:'#e07a3c' },
+  purin:          { n:'プリンまんまる',         kind:'変身',   body:'#f7e096', stroke:'#b88c3a', cheek:'#f4a261' },
+  whip:           { n:'ホイップまんまる',       kind:'変身',   body:'#ffffff', stroke:'#d8c7be', cheek:'#f7b2c4' },
+  shokora:        { n:'ショコラまんまる',       kind:'変身',   body:'#8c5b45', stroke:'#5c3829', cheek:'#f4a261' },
+  berry:          { n:'ベリーまんまる',         kind:'変身',   body:'#ffd6e0', stroke:'#d97b96', cheek:'#ff8fab' },
+  shiratama:      { n:'しらたままんまる',       kind:'変身',   body:'#f4f8fa', stroke:'#b8cad4', cheek:'#f4a261' },
+  tsubuan:        { n:'つぶあんまんまる',       kind:'変身',   body:'#7d4e4d', stroke:'#4d2c2b', cheek:'#e89ab0' },
+  maronglasse:    { n:'マロングラッセまんまる', kind:'変身',   body:'#c9966b', stroke:'#7d5232', cheek:'#e07a3c' },
+  marble:         { n:'マーブルまんまる',       kind:'異種3',      body:'#e8c5e0', stroke:'#b388b8', cheek:'#ff8fab' },
+  okoge:          { n:'おこげまんまる',         kind:'同3',        body:'#4a423e', stroke:'#26211f', cheek:'#e07a3c' }
+};
+
+const EXACT_RECIPES = {
+  'cream+egg+sugar': 'ice',
+  'berry+cream+flour': 'shortcake',
+  'choco+cream+flour': 'chococake',
+  'chestnut+cream+flour': 'montblanc',
+  'butter+flour+sugar': 'cookie',
+  'choco+choco+cream': 'namachoco',
+  'anko+berry+dango': 'ichigodaifuku',
+  'anko+chestnut+dango': 'otsukimi',
+  'anko+chestnut+sugar': 'kinton'
+};
+
+const PAIR_RECIPES = {
+  flour: 'fuwafuwa',
+  sugar: 'zarame',
+  butter: 'tokashibutter',
+  egg: 'purin',
+  cream: 'whip',
+  choco: 'shokora',
+  berry: 'berry',
+  dango: 'shiratama',
+  anko: 'tsubuan',
+  chestnut: 'maronglasse'
+};
+
+const LINES = {
+  clear: {
+    idle: ['……。', '透明感、増した？', 'ぼーっとする時間、大事。'],
+    ok: ['あ、合ってる。', 'うん、それでいいと思う。'],
+    ng: ['まあ、そういう日もある。', '次は別のやつかも。'],
+    streak: ['けっこう続いてるね。', 'このままいけそう。']
+  },
+  ice: {
+    idle: ['冷たいままいられるかな。', 'コーンの角度、気にしてる？', '溶ける前にひとこと。'],
+    ok: ['キーンと正解。', 'ひんやりバッチリ。'],
+    ng: ['あ、ちょっと溶けたかも。', 'もう一回、冷やし直そう。'],
+    streak: ['いい調子で冷えてる。', '止まらないね、この勢い。']
+  },
+  shortcake: {
+    idle: ['いちごの場所は譲れない。', '生クリーム、多めにしてよかった。', '実はまだいちごを隠してる。'],
+    ok: ['完璧、拍手しておいた。', 'それそれ、その調子。'],
+    ng: ['うーん、ちょっと違ったね。', 'いちご食べて落ち着こう。'],
+    streak: ['主役級の流れ来てる。', 'このまま最後までいけるよ。']
+  },
+  chococake: {
+    idle: ['ビター派かスイート派か、聞かないで。', 'つや出し、まあまあかな。', '午後はだいたい眠い。'],
+    ok: ['うん、濃いめの正解。', '迷いなかったね。'],
+    ng: ['苦いけど、次で取り返そう。', 'ちょっと惜しかったね。'],
+    streak: ['かなり安定してる。', 'このペース、嫌いじゃない。']
+  },
+  montblanc: {
+    idle: ['クリーム細くしぼるの、地味に疲れる。', '秋じゃなくても食べてほしいな。', '山は高いほうが落ち着く。'],
+    ok: ['また一つ登ったね。', 'ちゃんと見抜けてる。'],
+    ng: ['道に迷ったかも。', 'もう一回、登り直そう。'],
+    streak: ['じわじわ伸びてるね。', '頂上まであと少し。']
+  },
+  cookie: {
+    idle: ['サクッと割れたらごめん。', '焼き色、ちょうどいい。', '缶の底の粉が好き。'],
+    ok: ['サクッと正解。', 'いい判断。'],
+    ng: ['ちょっと焦げた気分。', '次は別の選択肢でいこう。'],
+    streak: ['カリッと連続中。', '手が止まらないね。']
+  },
+  namachoco: {
+    idle: ['口どけ重視で生きてる。', '四角いほうが落ち着くんだよね。', '静かに溶けたい。'],
+    ok: ['すっと通った、正解。', '文句なし。'],
+    ng: ['ん、ちょっと引っかかった。', '深呼吸して次へ。'],
+    streak: ['なめらかに続いてる。', 'すごい集中力。']
+  },
+  ichigodaifuku: {
+    idle: ['甘じょっぱいとか、あんまり考えない。', 'おもち、伸びすぎ注意。', '中の赤、透けてるかな。'],
+    ok: ['もちっと正解。', 'いい着地。'],
+    ng: ['糸が切れちゃった。', '気を取り直そう。'],
+    streak: ['いいリズムで伸びてる。', 'この調子、だいじ。']
+  },
+  otsukimi: {
+    idle: ['空を見上げるふりをしてる。', '積み上げるのは3段まで。', '夜は静かでいい。'],
+    ok: ['月も納得の正解。', '落ち着いてるね。'],
+    ng: ['雲にかくれちゃった。', '次でまた照らそう。'],
+    streak: ['ずっと明るい流れ。', '見事な連続。']
+  },
+  kinton: {
+    idle: ['ぎゅっと握られた記憶がある。', '黄色って落ち着く色だよね。', 'お茶がほしくなる。'],
+    ok: ['きっちり正解。', '芯が通ってる。'],
+    ng: ['ちょっとくずれたかも。', 'またまとめ直そう。'],
+    streak: ['崩れない強さがある。', 'このままいける。']
+  },
+  common: {
+    idle: ['（ぼーっとしている）', 'さっきから同じ天井を見てる。', 'おなか、すいたような気もする。'],
+    ok: ['合ってるね。', 'よし、次いこう。'],
+    ng: ['ドンマイ、次がある。', 'うーん、引っかかったね。'],
+    streak: ['いい感じに続いてる。', 'この調子でいこう。']
+  }
+};
+
+function pickLine(pid, type) {
+  const bank = LINES[pid] || LINES.common;
+  const arr = bank[type] || LINES.common[type];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function renderPuniSVG(formId, size = 96) {
+  const f = FORMS_DEX[formId] || FORMS_DEX.clear;
+  const id = formId || 'clear';
+
+  // ゆるい目（きらきらハイライトなし・お月見＆マカロンベースの落ち着いた目）
+  const baseEyes = (opts = {}) => {
+    const stroke = opts.stroke || '#5c4033';
+    const pupil = opts.pupil || '#4a332a';
+    const cheek = opts.cheek || '#f4a261';
+    const mouth = opts.mouth || 'calm';
+    const style = opts.style || 'yurui';
+
+    let eyes = '';
+    if (style === 'x') {
+      eyes = `
+        <path d="M38 61 L48 68 M48 61 L38 68" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M72 61 L82 68 M82 61 L72 68" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round"/>
+      `;
+    } else if (style === 'wink') {
+      eyes = `
+        <path d="M38 65 Q44 61 50 65" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="44" cy="67" r="3.6" fill="${pupil}"/>
+        <path d="M70 65 Q76 61 82 65" fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round"/>
+      `;
+    } else if (style === 'tsukimi') {
+      eyes = `
+        <path d="M38 64 Q44 60 50 64" fill="none" stroke="${stroke}" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="44" cy="67" r="3.8" fill="${pupil}"/>
+        <path d="M70 64 Q76 60 82 64" fill="none" stroke="${stroke}" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="76" cy="67" r="3.8" fill="${pupil}"/>
+      `;
+    } else if (style === 'macaron') {
+      eyes = `
+        <path d="M38 65 Q44 61 50 65" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="44" cy="67" r="3.2" fill="${pupil}"/>
+        <path d="M70 65 Q76 61 82 65" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="76" cy="67" r="3.2" fill="${pupil}"/>
+      `;
+    } else {
+      eyes = `
+        <path d="M38 64 Q44 61 50 64" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="44" cy="67" r="3.5" fill="${pupil}"/>
+        <path d="M70 64 Q76 61 82 64" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="76" cy="67" r="3.5" fill="${pupil}"/>
+      `;
+    }
+
+    let mouthSvg = '';
+    if (mouth === 'omega') {
+      mouthSvg = `<path d="M54 76 Q57 79 60 76 Q63 79 66 76" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>`;
+    } else if (mouth === 'open') {
+      mouthSvg = `<ellipse cx="60" cy="77" rx="4.2" ry="3.2" fill="#e57373" stroke="${stroke}" stroke-width="1.6"/>`;
+    } else if (mouth === 'wave') {
+      mouthSvg = `<path d="M52 77 Q56 74 60 77 Q64 80 68 77" fill="none" stroke="${stroke}" stroke-width="2.3" stroke-linecap="round"/>`;
+    } else if (mouth === 'flat') {
+      mouthSvg = `<line x1="55" y1="77" x2="65" y2="77" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>`;
+    } else {
+      mouthSvg = `<path d="M55 76 Q60 80 65 76" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>`;
+    }
+
+    return `
+      ${eyes}
+      <ellipse cx="35" cy="72" rx="5.8" ry="3.0" fill="${cheek}" opacity="0.55"/>
+      <ellipse cx="85" cy="72" rx="5.8" ry="3.0" fill="${cheek}" opacity="0.55"/>
+      ${mouthSvg}
+    `;
+  };
+
+  const exprConfig = {
+    clear:        { style: 'yurui',   stroke: '#6b5347', pupil: '#5c4033', cheek: '#f7b2c4', mouth: 'calm' },
+    ice:          { style: 'yurui',   stroke: '#6b5347', pupil: '#5c4033', cheek: '#f7b2c4', mouth: 'calm' },
+    shortcake:    { style: 'tsukimi', stroke: '#6b5347', pupil: '#5c4033', cheek: '#ff9ebb', mouth: 'open' },
+    chococake:    { style: 'wink',    stroke: '#5c4033', pupil: '#4a332a', cheek: '#f4a261', mouth: 'calm' },
+    montblanc:    { style: 'yurui',   stroke: '#6e4730', pupil: '#5c4033', cheek: '#e07a3c', mouth: 'omega' },
+    cookie:       { style: 'yurui',   stroke: '#5c3829', pupil: '#4a332a', cheek: '#d97757', mouth: 'flat' },
+    namachoco:    { style: 'macaron', stroke: '#e8d5cc', pupil: '#e8d5cc', cheek: '#e89ab0', mouth: 'calm' },
+    ichigodaifuku:{ style: 'tsukimi', stroke: '#6b5347', pupil: '#5c4033', cheek: '#ff8fab', mouth: 'omega' },
+    otsukimi:     { style: 'tsukimi', stroke: '#6b5347', pupil: '#5c4033', cheek: '#f4a261', mouth: 'calm' },
+    kinton:       { style: 'yurui',   stroke: '#5c4033', pupil: '#4a332a', cheek: '#f4c46b', mouth: 'calm' },
+    okoge:        { style: 'x',       stroke: '#e8dfd8', pupil: '#e8dfd8', cheek: '#e07a3c', mouth: 'wave' }
+  };
+
+  let baseSvg = '';
+  if (id === 'montblanc') {
+    baseSvg = `
+      <path d="M22 86 L98 86 L92 103 L28 103 Z" fill="#c98a4b" stroke="#7a4b22" stroke-width="3"/>
+      <path d="M20 84 Q34 92 48 84 Q60 92 72 84 Q86 92 100 84 L96 92 L24 92 Z" fill="#e0a96d" stroke="#7a4b22" stroke-width="2.5"/>
+    `;
+  } else if (id === 'shortcake') {
+    baseSvg = `
+      <ellipse cx="60" cy="99" rx="46" ry="9" fill="#ffffff" stroke="#e598a8" stroke-width="2.4"/>
+      <path d="M25 84 Q60 95 95 84 L93 95 Q60 104 27 95 Z" fill="#f7d59c" stroke="#c48b5a" stroke-width="2.5"/>
+    `;
+  } else if (id === 'chococake') {
+    baseSvg = `
+      <path d="M24 82 L30 102 L90 102 L96 82 Q84 89 72 82 Q60 89 48 82 Q36 89 24 82 Z" fill="#8c583a" stroke="#4e2e20" stroke-width="2.8"/>
+    `;
+  } else if (id === 'cookie') {
+    baseSvg = `
+      <ellipse cx="60" cy="95" rx="42" ry="10" fill="#d9a066" stroke="#8c5828" stroke-width="2.8"/>
+    `;
+  } else if (id === 'namachoco') {
+    baseSvg = `
+      <rect x="22" y="86" width="76" height="16" rx="4" fill="#e6c26e" stroke="#9e7624" stroke-width="2.5"/>
+    `;
+  } else if (id === 'ichigodaifuku') {
+    baseSvg = `<ellipse cx="60" cy="95" rx="40" ry="10" fill="#fff8fa" stroke="#d6b4c0" stroke-width="2.6"/>`;
+  } else if (id === 'otsukimi') {
+    baseSvg = `
+      <rect x="22" y="88" width="76" height="14" rx="3" fill="#d9b382" stroke="#8c6239" stroke-width="2.5"/>
+      <rect x="46" y="79" width="28" height="10" fill="#c49a6c" stroke="#8c6239" stroke-width="2.2"/>
+    `;
+  } else if (id === 'kinton') {
+    baseSvg = `<path d="M24 88 Q60 106 96 88 L90 102 L30 102 Z" fill="#f5ecd7" stroke="#b89f78" stroke-width="2.5"/>`;
+  } else if (id === 'okoge') {
+    baseSvg = `<ellipse cx="60" cy="96" rx="42" ry="9" fill="#3a3533" stroke="#1c1918" stroke-width="2.8"/>`;
+  } else {
+    baseSvg = `<ellipse cx="60" cy="98" rx="34" ry="7" fill="rgba(92,64,51,0.12)"/>`;
+  }
+
+  let topSvg = '';
+  if (id === 'ice') {
+    topSvg = `
+      <polygon points="40,37 80,37 60,11" fill="#d9a066" stroke="#7a4b22" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M46 29 L74 29 M50 22 L70 22" stroke="#9e6436" stroke-width="1.8" stroke-linecap="round"/>
+    `;
+  } else if (id === 'montblanc') {
+    topSvg = `
+      <path d="M32 42 Q60 10 88 42 Q76 48 60 44 Q44 48 32 42 Z" fill="#c68b59" stroke="#7a4b22" stroke-width="2.5"/>
+      <ellipse cx="60" cy="18" rx="11" ry="8" fill="#6d4c41" stroke="#3e2723" stroke-width="2.2"/>
+    `;
+  } else if (id === 'shortcake') {
+    topSvg = `
+      <path d="M24 47 Q32 33 42 40 Q49 27 60 35 Q71 27 78 40 Q88 33 96 47 Q60 54 24 47 Z" fill="#ffffff" stroke="#e598a8" stroke-width="2.4"/>
+      <path d="M47 23 C47 18, 73 18, 73 23 C75 33, 66 43, 60 44 C54 43, 45 33, 47 23 Z" fill="#e53935" stroke="#8e1b1b" stroke-width="2.2"/>
+    `;
+  } else if (id === 'chococake') {
+    topSvg = `
+      <path d="M24 52 Q34 26 60 26 Q86 26 96 52 L96 62 Q88 54 82 66 Q75 52 68 62 Q60 50 52 62 Q44 50 36 64 Q30 52 24 62 Z" fill="#4e2e20" stroke="#2c1810" stroke-width="2.5"/>
+    `;
+  } else if (id === 'namachoco') {
+    topSvg = `<rect x="46" y="18" width="28" height="15" rx="3" fill="#3e2723" stroke="#fff3cd" stroke-width="1.6"/>`;
+  } else if (id === 'ichigodaifuku') {
+    topSvg = `<path d="M44 32 L54 14 L60 24 L66 14 L76 32 Z" fill="#e53935" stroke="#8e1b1b" stroke-width="2.2"/>`;
+  } else if (id === 'otsukimi') {
+    topSvg = `
+      <circle cx="60" cy="27" r="7" fill="#fffdf7" stroke="#c7b299" stroke-width="2"/>
+      <circle cx="51" cy="34" r="6" fill="#fffdf7" stroke="#c7b299" stroke-width="2"/>
+      <circle cx="69" cy="34" r="6" fill="#fffdf7" stroke="#c7b299" stroke-width="2"/>
+    `;
+  } else if (id === 'kinton') {
+    topSvg = `<path d="M30 44 Q60 12 90 44 Z" fill="#e9b44c" stroke="#9b6a1b" stroke-width="2.5"/>`;
+  } else if (id === 'marble') {
+    topSvg = `
+      <circle cx="42" cy="34" r="5" fill="#ff9ebb"/><circle cx="60" cy="28" r="5.5" fill="#ffd166"/><circle cx="78" cy="34" r="5" fill="#90caf9"/>
+    `;
+  } else if (id === 'okoge') {
+    topSvg = `
+      <circle cx="44" cy="17" r="6" fill="#9e9e9e" opacity="0.65"/>
+      <circle cx="62" cy="12" r="8" fill="#bdbdbd" opacity="0.5"/>
+    `;
+  }
+
+  const cfg = exprConfig[id] || { style: 'yurui', stroke: '#6b5347', pupil: '#5c4033', cheek: f.cheek, mouth: 'calm' };
+  const glassShine = id === 'clear'
+    ? '<ellipse cx="38" cy="44" rx="8" ry="4.5" transform="rotate(-24 38 44)" fill="#ffffff" opacity="0.55"/>'
+    : '';
+
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 112">
+    ${baseSvg}
+    <path d="M24 66 C24 36, 40 28, 60 28 C80 28, 96 36, 96 66 C96 86, 82 92, 60 92 C38 92, 24 86, 24 66 Z"
+          fill="${f.body}" stroke="${f.stroke}" stroke-width="3.2"/>
+    ${topSvg}
+    ${glassShine}
+    ${baseEyes(cfg)}
+  </svg>`;
+}
+
+function createShuffledIndices() {
+  const arr = Array.from({ length: Q.length }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const SAVE_KEY = 'kq_puni_hard_v7';
+let db = JSON.parse(localStorage.getItem(SAVE_KEY)) || {
+  inv: {},
+  disc: { clear: true },
+  favForm: null,
+  belly: [],
+  wins: 0,
+  combo: 0,
+  bestStreak: 0,
+  cookDeck: null
+};
+if (!db.disc || typeof db.disc !== 'object') db.disc = { clear: true };
+db.disc.clear = true;
+if (!Array.isArray(db.belly)) db.belly = [];
+if (!Array.isArray(db.cookDeck)) db.cookDeck = createShuffledIndices();
+
+let mode = 'start', cur = null, selR = '', selT = '', streakCount = 0, streakDeck = [];
+
+function getPartnerId() {
+  if (db.favForm && db.disc[db.favForm]) return db.favForm;
+  return 'clear';
+}
+
+function save() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(db));
+  const discCount = Object.keys(db.disc).length;
+  const totalForms = Object.keys(FORMS_DEX).length;
+
+  document.getElementById('st-disc').textContent = discCount;
+  document.getElementById('st-total').textContent = totalForms;
+  document.getElementById('st-best').textContent = db.bestStreak;
+  document.getElementById('wins').textContent = db.wins;
+  document.getElementById('left').textContent = 3 - db.combo;
+  document.getElementById('belly-rate').textContent = db.belly.length + '/3';
+  document.getElementById('rate').textContent = discCount + '/' + totalForms;
+  document.getElementById('cur-streak').textContent = streakCount;
+  document.getElementById('best-streak').textContent = db.bestStreak;
+  drawPartner(pickLine(getPartnerId(), 'idle'));
+}
+
+function drawPartner(msg, bounce = false) {
+  const pid = getPartnerId();
+  const info = FORMS_DEX[pid] || FORMS_DEX.clear;
+  const av = document.getElementById('partner-avatar');
+  av.innerHTML = renderPuniSVG(pid, 96);
+  av.className = bounce ? 'puni-bounce' : 'puni-idle';
+  document.getElementById('partner-name').textContent = info.n;
+  document.getElementById('partner-bubble').textContent = msg;
+  document.getElementById('partner-tag').textContent = db.favForm && db.disc[db.favForm] ? '相棒' : '透明';
+}
+
+function buildStreakDeck() { streakDeck = createShuffledIndices(); }
+
+function goStart() {
+  mode = 'start';
+  save();
+  document.getElementById('v-start').classList.remove('hidden');
+  ['nav-bar','v-quiz','v-grow','v-dex'].forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+
+function startMode(m) {
+  mode = m;
+  document.getElementById('v-start').classList.add('hidden');
+  document.getElementById('nav-bar').classList.remove('hidden');
+  if (m === 'cook') {
+    document.getElementById('cook-tabs').classList.remove('hidden');
+    document.getElementById('streak-badge').classList.add('hidden');
+    document.getElementById('status-cook').classList.remove('hidden');
+    document.getElementById('status-streak').classList.add('hidden');
+    tab('quiz');
+    nextQ();
+  } else {
+    document.getElementById('cook-tabs').classList.add('hidden');
+    document.getElementById('streak-badge').classList.remove('hidden');
+    document.getElementById('status-cook').classList.add('hidden');
+    document.getElementById('status-streak').classList.remove('hidden');
+    ['v-grow','v-dex'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('v-quiz').classList.remove('hidden');
+    streakCount = 0;
+    buildStreakDeck();
+    save();
+    nextQ();
+  }
+}
+
+function mkBtns(elId, list, fn, labelMap) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  list.forEach(x => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = labelMap ? labelMap[x] : x;
+    b.onclick = () => fn(x);
+    el.appendChild(b);
+  });
+}
+
+function nextQ() {
+  if (mode === 'streak') {
+    if (streakDeck.length === 0) buildStreakDeck();
+    cur = Q[streakDeck.pop()];
+  } else {
+    if (db.cookDeck.length === 0) db.cookDeck = createShuffledIndices();
+    cur = Q[db.cookDeck.pop()];
+  }
+  save();
+  selR = ''; selT = '';
+  document.getElementById('q-box').innerHTML = cur[0] + '<span class="target">' + cur[1] + '</span>' + cur[2];
+  document.getElementById('badges').innerHTML = '';
+  ['s1','s2','s3','fb'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('s0').classList.remove('hidden');
+  mkBtns('c0', POS, step0);
+}
+
+function finishCorrect(ansText) {
+  if (mode === 'streak') {
+    streakCount++;
+    let recMsg = '';
+    if (streakCount > db.bestStreak) {
+      db.bestStreak = streakCount;
+      recMsg = '<br>🏆 <b>新記録達成！（最大連続 ' + db.bestStreak + ' 問）</b>';
+    }
+    save();
+    drawPartner(streakCount >= 3 ? pickLine(getPartnerId(), 'streak') : pickLine(getPartnerId(), 'ok'), true);
+    endQ(true, '🎉 大正解！【' + ansText + '】<br>' + cur[6] + recMsg, '次の問題へ ➔');
+  } else {
+    db.wins++; db.combo++;
+    let bonus = '';
+    if (db.combo >= 3) {
+      db.combo = 0;
+      const keys = Object.keys(FOODS);
+      const id = keys[Math.floor(Math.random() * keys.length)];
+      db.inv[id] = (db.inv[id] || 0) + 1;
+      bonus = '<br><br>🧺 <b>3問クリア報酬！餌『' + FOODS[id].icon + FOODS[id].n + '』を手に入れた！</b>';
+    }
+    save();
+    drawPartner(pickLine(getPartnerId(), 'ok'), true);
+    endQ(true, '🎉 大正解！【' + ansText + '】<br>' + cur[6] + bonus, '次の問題へ ➔');
+  }
+}
+
+function step0(p) {
+  const actualPos = ['形容詞','形容動詞','用言ではない'].includes(cur[3]) ? cur[3] : '動詞';
+  if (p !== actualPos) return handleWrong('残念！正解は【' + actualPos + '】です。<br>' + cur[6]);
+  document.getElementById('s0').classList.add('hidden');
+  document.getElementById('badges').innerHTML = '<span class="badge">✔ ' + p + '</span>';
+  if (p === '動詞') {
+    document.getElementById('s1').classList.remove('hidden');
+    mkBtns('c1', VERB_ROWS, step1, ROW_DISPLAY);
+  } else if (p === '用言ではない') {
+    return finishCorrect(actualPos);
+  } else {
+    selR = p;
+    document.getElementById('s3-t').textContent = '【第2段階】活用形はどれ？';
+    document.getElementById('s3').classList.remove('hidden');
+    mkBtns('c3', FORMS, step3);
+  }
+}
+
+function step1(r) {
+  if (r !== cur[3]) return handleWrong('残念！正解は【' + ROW_DISPLAY[cur[3]] + '・' + cur[4] + '】です。<br>' + cur[6]);
+  selR = r;
+  document.getElementById('s1').classList.add('hidden');
+  document.getElementById('badges').innerHTML += '<span class="badge">✔ ' + ROW_DISPLAY[r] + '</span>';
+  document.getElementById('s2').classList.remove('hidden');
+  mkBtns('c2', TYPES, step2);
+}
+
+function step2(t) {
+  if (t !== cur[4]) return handleWrong('惜しい！正解は【' + cur[4] + '】です。<br>' + cur[6]);
+  selT = t;
+  document.getElementById('s2').classList.add('hidden');
+  document.getElementById('badges').innerHTML += '<span class="badge">✔ ' + t + '</span>';
+  document.getElementById('s3-t').textContent = '【第4段階】活用形はどれ？';
+  document.getElementById('s3').classList.remove('hidden');
+  mkBtns('c3', FORMS, step3);
+}
+
+function step3(f) {
+  if (f !== cur[5]) return handleWrong('惜しい！活用形は【' + cur[5] + '】です。<br>' + cur[6]);
+  const rowLabel = ROW_DISPLAY[cur[3]];
+  const ans = cur[4] ? '動詞・' + rowLabel + '・' + cur[4] + '・' + cur[5] : rowLabel + '・' + cur[5];
+  finishCorrect(ans);
+}
+
+function handleWrong(baseMsg) {
+  drawPartner(pickLine(getPartnerId(), 'ng'), true);
+  if (mode === 'streak') {
+    const finalScore = streakCount;
+    streakCount = 0;
+    buildStreakDeck();
+    save();
+    endQ(false, baseMsg + '<br><br>💥 <b>連続記録ストップ！今回の記録：' + finalScore + ' 問</b>（最大記録：' + db.bestStreak + ' 問）', '最初から再挑戦 ↻');
+  } else {
+    save();
+    endQ(false, baseMsg, '次の問題へ ➔');
+  }
+}
+
+function endQ(ok, msg, btnLabel) {
+  ['s0','s1','s2','s3'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  const fb = document.getElementById('fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'ng');
+  fb.innerHTML = msg + '<br><button class="next-btn" onclick="nextQ()">' + btnLabel + '</button>';
+  fb.classList.remove('hidden');
+}
+
+function tab(t) {
+  ['quiz','grow','dex'].forEach(name => {
+    document.getElementById('t-' + name).classList.toggle('active', t === name);
+    document.getElementById('v-' + name).classList.toggle('hidden', t !== name);
+  });
+  if (t === 'grow') drawGrow();
+  if (t === 'dex') drawDex();
+}
+
+function feedFood(id) {
+  if (db.belly.length >= 3) return;
+  if ((db.inv[id] || 0) <= 0) return;
+  db.inv[id]--;
+  db.belly.push(id);
+  save();
+  drawGrow();
+  const av = document.getElementById('grow-avatar');
+  av.className = 'puni-bounce';
+  setTimeout(() => { av.className = 'puni-idle'; }, 600);
+}
+
+function clearBelly() {
+  db.belly.forEach(id => { db.inv[id] = (db.inv[id] || 0) + 1; });
+  db.belly = [];
+  save();
+  drawGrow();
+}
+
+function judgeTransform(belly) {
+  const counts = {};
+  belly.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+  const entries = Object.entries(counts);
+  if (entries.some(([, c]) => c === 3)) return 'okoge';
+
+  const key = belly.slice().sort().join('+');
+  if (EXACT_RECIPES[key]) return EXACT_RECIPES[key];
+
+  const pairEntry = entries.find(([, c]) => c === 2);
+  if (pairEntry && PAIR_RECIPES[pairEntry[0]]) return PAIR_RECIPES[pairEntry[0]];
+
+  return 'marble';
+}
+
+function transformBelly() {
+  if (db.belly.length !== 3) return;
+  const resultId = judgeTransform(db.belly);
+  const isNew = !db.disc[resultId];
+  db.disc[resultId] = true;
+  if (!db.favForm) db.favForm = resultId;
+  db.belly = [];
+  save();
+  drawGrow();
+  alert((isNew ? '✨新発見！ ' : '🫧変身！ ') + '『' + FORMS_DEX[resultId].n + '』になりました！\n図鑑からいつでも相棒に設定できます。');
+}
+
+function setFav(id) {
+  if (!db.disc[id]) return;
+  db.favForm = id;
+  save();
+  drawDex();
+}
+
+function drawGrow() {
+  const previewForm = db.belly.length === 3 ? judgeTransform(db.belly) : getPartnerId();
+  const av = document.getElementById('grow-avatar');
+  av.innerHTML = renderPuniSVG(previewForm, 128);
+  document.getElementById('grow-status').textContent = 'お腹の餌：' + db.belly.length + ' / 3';
+  document.getElementById('grow-hint').textContent =
+    db.belly.length === 3
+      ? '変身プレビュー：' + FORMS_DEX[previewForm].n
+      : '下の餌をタップして3つ食べさせましょう。';
+
+  const slots = document.getElementById('belly-slots');
+  slots.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const id = db.belly[i];
+    const d = document.createElement('div');
+    d.className = 'belly-slot' + (id ? ' filled' : '');
+    d.innerHTML = id ? `<div style="font-size:22px;">${FOODS[id].icon}</div><div>${FOODS[id].n}</div>` : `枠${i+1}`;
+    slots.appendChild(d);
+  }
+  document.getElementById('feed-btn').disabled = (db.belly.length !== 3);
+
+  const grid = document.getElementById('food-grid');
+  grid.innerHTML = '';
+  Object.keys(FOODS).forEach(id => {
+    const cnt = db.inv[id] || 0;
+    const c = document.createElement('div');
+    c.className = 'card' + (cnt === 0 || db.belly.length >= 3 ? ' off' : '');
+    if (cnt > 0 && db.belly.length < 3) c.onclick = () => feedFood(id);
+    c.innerHTML = `<div style="font-size:28px;">${FOODS[id].icon}</div>
+      <div style="font-size:12px;font-weight:bold;">${FOODS[id].n}</div>
+      <div class="food-tag">${FOODS[id].tag}</div>
+      <div style="font-size:11px;color:#b5651d;margin-top:3px;">所持:${cnt}</div>`;
+    grid.appendChild(c);
+  });
+}
+
+function drawDex() {
+  const grid = document.getElementById('dex-grid');
+  grid.innerHTML = '';
+  Object.keys(FORMS_DEX).forEach(id => {
+    const info = FORMS_DEX[id];
+    const unlocked = !!db.disc[id];
+    const isFav = getPartnerId() === id;
+    const c = document.createElement('div');
+    c.className = 'card' + (!unlocked ? ' off' : '') + (isFav ? ' fav' : '');
+    const visual = unlocked
+      ? renderPuniSVG(id, 68)
+      : '<div style="height:68px;line-height:68px;font-size:24px;color:#c9a998;">❓</div>';
+    const btn = unlocked
+      ? `<button class="pill-btn fav-btn ${isFav ? 'active' : ''}" onclick="setFav('${id}')">${isFav ? '★ 相棒中' : '相棒にする'}</button>`
+      : `<div style="font-size:10px;color:#9e887d;margin-top:6px;">未発見</div>`;
+    c.innerHTML = `${visual}
+      <div style="font-size:11px;font-weight:bold;">${unlocked ? info.n : '？？？'}</div>
+      <div class="food-tag">${info.kind}</div>
+      ${btn}`;
+    grid.appendChild(c);
+  });
+}
+
+function resetData() {
+  if (!confirm('餌・変身図鑑・相棒設定・記録をすべて初期化しますか？')) return;
+  localStorage.removeItem(SAVE_KEY);
+  db = { inv:{}, disc:{clear:true}, favForm:null, belly:[], wins:0, combo:0, bestStreak:0, cookDeck:createShuffledIndices() };
+  streakCount = 0;
+  save();
+  drawDex();
+}
+
+save();
+</script>
+</body>
+</html>
